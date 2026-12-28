@@ -160,3 +160,5 @@ credentials/databases with this prototype. No UI is required by the assignment.
 Mac. The final extension's Python tests and real temporary Git worktree tests were
 validated separately; its new Java feature verdicts must be obtained by actually
 running the workflows on JDK 25 with Docker before claiming they have passed.
+
+- [Final Validation Results](docs/FINAL_VALIDATION_RESULTS.md)
