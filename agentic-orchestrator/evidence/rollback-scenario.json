@@ -1,0 +1,115 @@
+{
+  "run_id": "467ef963c36c477b",
+  "mode": "migration",
+  "scenario": "brownfield",
+  "provider": "fixture",
+  "model": "qwen2.5-coder:3b",
+  "base_commit": "0489e1b2f9ddd188e78cab97557a85606451b3b6",
+  "fallback_of": null,
+  "metrics": {
+    "elapsed_seconds": 607.55,
+    "attempts_current_revision": 11,
+    "retry_count": 0,
+    "rollback_count": 1,
+    "revisions": 1,
+    "status": "REJECTED",
+    "task_durations_seconds": {
+      "requirements": 0.299,
+      "impact": 0.052,
+      "architecture": 0.229,
+      "plan": 0.085,
+      "developer": 0.262,
+      "apply": 0.315,
+      "build": 5.594,
+      "test": 14.862,
+      "security": 0.067,
+      "documentation": 0.083,
+      "join": 0.117
+    }
+  },
+  "candidate_sha256": "bd0bb634b988c21ea87a9a700f96205b807edec76fae381737cc750ede741e41",
+  "artifact_digests": {
+    "requirements": "981230afd13a3a5a79f4bc8ef66b0797c75429725ffc615ff19a986a4906378d",
+    "impact": "28eb78ab19fa07bf6bf2d4218947cc83bf423b1d2a851aa6e1dd9474fea2fccf",
+    "architecture": "0b321ddae7e4f969b9db2852f89526f3137d52abad48830511afb7d0a78d28f4",
+    "plan": "7d87b773c41386000489507b84ae414d74364e3068dbc371823b14432a9cddb1",
+    "approve_plan": "61cb7e11c24306913c74e1409cf7c8ca022b004d422446585ea66122161b4c35",
+    "developer": "292c8b38b7e139ff3dacbf0e96a41ed8f75e08de9593914dfba0ac34beed6c07",
+    "approve_change": "b5d058a5776c18594b0a214fcf71370fb392976c803dd253317a08975d311f87",
+    "apply": "ebc325891d3131cadd830e04bb208829f745e98f860073a9732f951c8af92780",
+    "build": "7207087c687d56d10d81e5112a2034bca12c87514d1ae748bb86780e527e9d0d",
+    "test": "2da4bb72eea846db8ce33658169418b4e648b40f2faf5bd0a13a4bc0f1f0780d",
+    "security": "3dc9ebf67088e5611c89044a801070fef754b98f35088c454a18ae9e07cbcb7e",
+    "documentation": "a351f1c9aa0a03898878aa3b0f37e2cc5edbf7c4a4345434e5e0774193d4261f",
+    "join": "4fc185f34bbeacea456c0b21a2fac79a3895f30f7ca5df2b5000eccbc41f572d"
+  },
+  "provenance": {
+    "developer": "fixture_simulation"
+  },
+  "test_totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 9
+  },
+  "test_suites": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlApiIntegrationTest",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlServiceUnitTest",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlValidationUnitTest",
+      "skipped": 0,
+      "tests": 3
+    }
+  ],
+  "required_test_methods_verified": null,
+  "approvals": [
+    {
+      "revision": 1,
+      "gate": "approve_plan",
+      "approved": true,
+      "digest": "88b82da58472552dbe6c2f6ebdc3f748e198f3023ceee72e938163bb51f336e8",
+      "timestamp": 1798442054.15325
+    },
+    {
+      "revision": 1,
+      "gate": "approve_change",
+      "approved": true,
+      "digest": "abc04abfcc7ae6098b61894f797334d9d878914c25ecc416c1bc01d3e19c6e78",
+      "timestamp": 1798442102.565635
+    },
+    {
+      "revision": 1,
+      "gate": "approve_release",
+      "approved": false,
+      "digest": "4f4130112d3d3f2f87ccc72e067b4ec0ba95d757bdeb990d42b547f6a93680b8",
+      "timestamp": 1798442216.73737
+    }
+  ],
+  "replanning_events": [],
+  "rollback_events": [
+    {
+      "revision": 1,
+      "event": "ROLLBACK_COMPLETED",
+      "restored": true
+    }
+  ],
+  "retry_recovery_seconds": [],
+  "source_restore_seconds": [
+    0.391
+  ],
+  "limitations": "Local measured evidence; no raw logs, credentials, source code, absolute paths or service availability MTTR."
+}
