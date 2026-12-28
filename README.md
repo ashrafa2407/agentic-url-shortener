@@ -1,67 +1,162 @@
-# Agentic URL Shortener — Phase 2 (Java baseline)
+# Agentic URL Shortener
 
-This is the reference greenfield application for the interview prototype. It is a human-reviewed AI-assisted starter, not evidence of an autonomous agentic execution. The orchestrator will be implemented in later phases.
+A Java 25 / Spring Boot 4 URL shortener with a Python agentic engineering control plane.
+The application baseline is intentionally kept unchanged so isolated feature workflows
+can be reproduced. No cloud service, paid API key, or graphical UI is required.
 
-## Prerequisites (Mac / IntelliJ)
-- IntelliJ IDEA, Java 21 JDK, Gradle 8.14.3 (or a compatible 8.x version), Docker Desktop, Git.
-- Use Gradle with Groovy DSL. The Phase 1 document originally proposed Maven; this baseline supersedes that build-tool decision.
-- Gradle is not installed in the authoring environment; a wrapper JAR is not bundled. Install Gradle 8.14.3 locally (e.g., SDKMAN: `sdk install gradle 8.14.3`, if SDKMAN is already installed), or use an official Gradle distribution, then generate the wrapper. Do not commit unknown downloaded wrapper binaries.
+## Prerequisites
 
-## 1. Open in IntelliJ
-Extract the ZIP, open the `url-shortener-service` directory as a Gradle project (settings.gradle/build.gradle). Select JDK 21 as Project SDK and Gradle JVM. On first import Gradle resolves dependencies from Maven Central/Gradle Plugin Portal. From the service directory run:
+- Git, JDK 25, Docker Desktop (or compatible locally accessible Docker engine).
+- Python 3.9+ (3.12 recommended). The orchestrator uses the Python standard library.
+- Ollama and the `qwen2.5-coder:3b` model for live agent responses. Fixture mode is a
+  deterministic test double and does not need Ollama.
+- Internet access on first setup to download the committed Gradle wrapper distribution,
+  Maven dependencies, PostgreSQL image and Ollama model (when selected).
+- The Gradle wrapper is committed; a global Gradle installation is not needed.
+  Versions in this repository: Gradle 9.9.4, Spring Boot 4.0.10, PostgreSQL 16.
+
+Clone the repository using its GitHub HTTPS or SSH URL. For a private repository, the
+reviewer must have access. From the clone root:
+
 ```sh
-gradle wrapper --gradle-version 8.14.3
+git status --short
+java -version
+docker info
+cd url-shortener-service
 ./gradlew --version
-./gradlew test --tests '*UnitTest'
+./gradlew clean test
+cd ..
 ```
-The integration tests require running Docker Desktop. Run `./gradlew clean test` when Docker is ready; they provision an independent PostgreSQL container. Review build/reports/tests/test/index.html. A dependency-download error is an environment failure, not a passing validation.
 
-## 2. Start the local database and API
-In a shell at the repository root, generate private local credentials:
+Choose Java 25 as both the IntelliJ Project SDK and Gradle JVM. If needed, on macOS
+set `JAVA_HOME=$(/usr/libexec/java_home -v 25)` and export it in your shell.
+Tests use disposable PostgreSQL Testcontainers, not the application Compose database.
+
+## Run the baseline REST API
+
+From the clone root (do not overwrite an existing .env; use its existing database password):
 ```sh
-export DB_PASSWORD="$(openssl rand -hex 24)"
-export ADMIN_TOKEN="$(openssl rand -hex 32)"
+if [ ! -f .env ]; then
+    (umask 077; printf 'DB_PASSWORD=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
+fi
+set -a
+. ./.env
+set +a
 docker compose up -d --wait postgres
 cd url-shortener-service
 ./gradlew bootRun
 ```
-Keep these environment variables in the current shell. For IntelliJ Run/Debug instead, copy the values privately into the local run configuration environment (do not share or commit them); launch ShortenerApplication. The database uses localhost:5432 and the API binds to loopback on port 8080 by default. If reusing an existing PostgreSQL volume, use its existing password; changing the environment variable does not rotate the database password.
 
-In a second terminal use the same ADMIN_TOKEN value (set it privately):
+In another terminal, from the clone root, load the same local environment securely:
 ```sh
+set -a; . ./.env; set +a
 curl -i http://localhost:8080/actuator/health
 curl -i -X POST http://localhost:8080/api/v1/urls \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
   -d '{"originalUrl":"https://example.com/article"}'
-# Replace CODE with the generated code:
-curl -i http://localhost:8080/CODE
-curl -i -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/urls/CODE/analytics
-curl -i -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/urls/CODE
-curl -i http://localhost:8080/CODE
 ```
-Expected: 200 health; 201 create; 302 redirect; analytics count 1; 204 deactivate; 410 subsequent redirect. No credential on the public redirect. A valid code that does not exist returns 404. A management request without token returns 401. Invalid URL returns 400.
 
-## 3. Architecture and trade-offs
-- Controller -> service -> Spring Data repository -> PostgreSQL; Flyway owns schema changes.
-- PostgreSQL unique constraint with INSERT ON CONFLICT prevents duplicates without leaving a failed transaction; initial attempt + 3 retries.
-- Pessimistic row lock serializes redirects and deactivation for a given URL and preserves click counts. Click counts represent successful server-side redirect decisions, not confirmed visits. This is a pragmatic local design; high-volume deployments need a different analytics strategy.
-- Validate URI, restrict HTTP/HTTPS, reject userinfo and malformed input. No server-side URL fetching. URL shorteners can still facilitate phishing: production requires abuse detection and stronger creation controls.
-- Stateless shared bearer token for demo management only. Production needs TLS, per-user authentication/authorization, rotation and abuse controls. HTTP-only loopback is for development.
-- No expiration field in V1, intentionally reserved for the genuine brownfield scenario.
-- Testcontainers integration tests require Docker and image/dependency access. No claim of production deployment or full validation.
-
-## 4. Establish Git baseline after tests pass
-In the repository root:
+Copy the returned code:
 ```sh
-git init
-git add .
-git diff --cached --stat
-git commit -m "feat: establish tested URL shortener greenfield baseline"
+CODE="REPLACE_WITH_RETURNED_CODE"
+curl -i "http://localhost:8080/$CODE"
+curl -i -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:8080/api/v1/urls/$CODE/analytics"
+curl -i -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:8080/api/v1/urls/$CODE"
+curl -i "http://localhost:8080/$CODE"
 ```
-Review that no credentials or confidential information are staged before committing. This reference implementation is not itself the live autonomous greenfield demo; later phases must demonstrate actual orchestrated generation/patching in an isolated worktree.
 
-Stop app with Ctrl+C, then from repository root run `docker compose down`. This preserves the DB volume. Never delete a volume unless you explicitly want to erase its contents.
+Expected responses: health 200 UP, create 201, redirect 302, analytics 200 with one
+click, deactivate 204, subsequent redirect 410. Missing management token returns
+401. Stop the application with Ctrl+C, then `docker compose down` from the root.
+Do not delete volumes unless you deliberately want to remove their data.
 
-## 5. Phase 2 validation status
-See docs/PHASE_2_VALIDATION.md for actual local validation and remaining checks. Begin Phase 3 only after running Gradle tests locally and recording any failures.
+## Run the engineering workflow (CLI)
+
+```sh
+cd agentic-orchestrator
+python3 -m venv .venv
+. .venv/bin/activate
+python -m unittest discover -s tests -v
+```
+
+For actual model-backed analysis/development, install Ollama separately, start it
+locally (default API 127.0.0.1:11434), and run `ollama pull qwen2.5-coder:3b`.
+On an 8 GB Mac keep only one model active. For fixture mode skip Ollama.
+
+Start one of the following supported scopes:
+
+| Mode | Scenario | Executable result |
+|---|---|---|
+| `migration` | brownfield | Original additive V2 migration demo |
+| `expiry` | brownfield | Complete optional-expiry API, schema, and tests |
+| `greenfield_feature` | greenfield | New authenticated URL validation API and tests |
+| `greenfield_feature` | ambiguous | Clarification and new revision before same bounded feature |
+| `analysis` | greenfield/brownfield/ambiguous | Requirements, impact, architecture, plan; no application |
+
+For the complete steps and approval commands see [Scenario walkthrough](docs/FINAL_SCENARIOS.md).
+Example:
+```sh
+python -m agentic_engineering.workflow_cli new --mode expiry --scenario brownfield --provider ollama --repo ..
+```
+Copy the resulting run ID. Advance, read the artifacts, and approve each gate
+explicitly. All proposed files and their origins must be reviewed before applying.
+The workflow builds/tests a detached Git worktree under ignored `.agentic-state`.
+It never automatically merges, pushes, or deploys. Reviewable candidates remain
+there for inspection. The baseline must stay unchanged to replay the demos.
+
+## Architecture and evidence
+
+```mermaid
+flowchart TD
+  R[Requirement understanding] --> I[Impact]
+  I --> A[Architecture]
+  A --> P[Plan]
+  R --> P
+  I --> P
+  P --> H1{Human plan approval}
+  H1 --> D[Developer proposal and pinned reference code]
+  D --> H2{Human change approval}
+  H2 --> W[Apply in isolated Git worktree]
+  W --> B[Gradle compile]
+  B --> T[Regression and feature tests]
+  B --> S[Scope and provenance policy]
+  B --> O[Documentation artifact]
+  T --> J[Join candidate-bound evidence]
+  S --> J
+  O --> J
+  J --> H3{Human release review}
+  H3 --> F[Reviewable candidate]
+  H3 -->|Reject| RB[Scoped rollback]
+  R -->|Needs clarification| C[Human revision]
+  C --> R
+```
+
+- [REST API reference](docs/API.md)
+- [Final engineering summary, controls, and known limitations](docs/FINAL_ENGINEERING_SUMMARY.md)
+- [Reproducible scenario walkthrough, metrics, fallback and evidence](docs/FINAL_SCENARIOS.md)
+- [Original detailed engineering design](docs/PHASE_1_ENGINEERING_DESIGN.md)
+  (historical; current README supersedes original tooling and proposed future scope).
+- Existing, recorded migration success and rollback metrics are in
+  `agentic-orchestrator/evidence/`. Newly executed verdicts should be exported only
+  after local validation using the `evidence` command.
+
+## Boundaries
+
+This is a local, controlled prototype, not a universal autonomous coding system.
+The model's plan is reviewed evidence; a deterministic executable graph enforces
+governance. The new feature workflows compose one model-generated, tightly
+constrained file with pinned, AI-assisted reference code/tests. Fixture mode only
+simulates model responses. Java commands and validation are real on the reviewer's
+machine. Source rollback is not production database rollback. The local SQLite audit
+records hashes and lineage but is not tamper-proof against a privileged operator.
+
+The API uses a development shared bearer credential and a loopback HTTP server.
+Production would need TLS, strong identity/authorization, abuse controls, external
+audit retention, comprehensive security scanning, operational monitoring and an
+execution sandbox. Do not run model-generated unrestricted code or use production
+credentials/databases with this prototype. No UI is required by the assignment.
+
+**Validation status:** historical baseline and migration tests passed on the user's
+Mac. The final extension's Python tests and real temporary Git worktree tests were
+validated separately; its new Java feature verdicts must be obtained by actually
+running the workflows on JDK 25 with Docker before claiming they have passed.

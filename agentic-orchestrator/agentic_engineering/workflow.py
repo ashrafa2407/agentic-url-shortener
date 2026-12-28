@@ -49,7 +49,7 @@ MODEL_NODES = {"requirements", "impact", "architecture", "plan", "developer"}
 TERMINAL = {"SUCCEEDED", "ANALYSIS_COMPLETE", "FAILED", "REJECTED"}
 
 def graph_for(mode):
-    if mode == "migration":
+    if mode in {"migration","expiry","greenfield_feature"}:
         return MIGRATION_GRAPH
     if mode == "analysis":
         return ANALYSIS_GRAPH
@@ -169,6 +169,8 @@ class Store:
         self.set_status(run_id, "WAITING_APPROVAL")
 
     def revise(self, run_id, new_requirements, actor):
+        if not isinstance(actor,str) or not actor.strip() or not new_requirements.strip():
+            raise WorkflowError("Clarification and reviewer required")
         run = self.get(run_id)
         old = self.tasks(run_id, run["revision"])
         if run["status"] not in {"WAITING_CLARIFICATION", "WAITING_APPROVAL", "FAILED", "REJECTED", "ANALYSIS_COMPLETE"}:
@@ -183,7 +185,9 @@ class Store:
             self.db.execute("UPDATE runs SET revision=?,status='CREATED',updated=? WHERE id=?", (rev, now(), run_id))
             self._insert_revision(run_id, rev, context)
             self._event(run_id, rev, None, "REPLANNED",
-                        {"previous_revision":rev-1,"actor":actor,"invalidated_nodes":list(old)})
+                        {"previous_revision":rev-1,"actor":actor,"invalidated_nodes":list(old),
+                         "previous_context_sha256":digest(run["context"]), "new_context_sha256":digest(context),
+                         "previous_output_digests":{n:digest(t["output"]) for n,t in old.items() if t["output"] is not None}})
         return rev
 
     def history(self, run_id):
@@ -214,7 +218,7 @@ class Store:
         return {"elapsed_seconds":round((run["updated"] if run["status"] in TERMINAL else now())-run["created"], 3),
                 "attempts_current_revision":sum(t["attempts"] for t in tasks.values()),
                 "retry_count":sum(e["event"]=="RETRY_SCHEDULED" for e in events),
-                "rollback_count":sum(e["event"]=="ROLLBACK_COMPLETED" for e in events),
+                "rollback_count":sum(e["event"]=="ROLLBACK_COMPLETED" and e["detail"].get("restored",False) for e in events),
                 "revisions":run["revision"],"status":run["status"],
                 "task_durations_seconds":{n:round(t["finished"]-t["started"],3)
                     for n,t in tasks.items() if t["started"] is not None and t["finished"] is not None}}
@@ -253,7 +257,7 @@ class Engine:
         if tasks.get("apply",{}).get("attempts",0):
             try:
                 evidence = self.operations.rollback(run, tasks)
-                self.store.event(run["id"],run["revision"],"apply","ROLLBACK_COMPLETED",evidence)
+                self.store.event(run["id"],run["revision"],"apply","ROLLBACK_COMPLETED" if evidence.get("restored") else "ROLLBACK_NOT_NEEDED",evidence)
             except Exception as exc:
                 self.store.event(run["id"],run["revision"],"apply","ROLLBACK_BLOCKED",{"error":str(exc)[:1500]})
         self.store.set_status(run["id"], status)
@@ -278,7 +282,7 @@ class Engine:
                 self._safe_stop(run)
                 break
             if all(t["status"]=="PASSED" for t in tasks.values()):
-                self.store.set_status(run_id,"SUCCEEDED" if run["context"]["mode"]=="migration" else "ANALYSIS_COMPLETE")
+                self.store.set_status(run_id,"ANALYSIS_COMPLETE" if run["context"]["mode"]=="analysis" else "SUCCEEDED")
                 break
             ready = [n for n,deps in graph.items() if tasks[n]["status"]=="PENDING" and all(tasks[d]["status"]=="PASSED" for d in deps)]
             if not ready:
@@ -309,6 +313,9 @@ class Engine:
                     except Exception as exc:
                         retry = n in MODEL_NODES and tasks[n]["attempts"]+1 < self.max_attempts
                         self.store.failed(run_id,rev,n,str(exc)[:1500],retry)
+                        if n in MODEL_NODES and not retry and run["context"]["provider"]=="ollama":
+                            self.store.event(run_id,rev,n,"FALLBACK_REQUIRED",
+                                {"note":"No model output accepted. A human may start an explicitly labelled fixture fallback, never automatic."})
                         print(f"[Workflow: {n}] Rejected; {'retry scheduled' if retry else 'safe stop'}",file=sys.stderr,flush=True)
             if self.store.get(run_id)["status"]=="WAITING_CLARIFICATION":
                 break

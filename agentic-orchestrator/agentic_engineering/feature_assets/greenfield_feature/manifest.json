@@ -1,0 +1,24 @@
+{
+  "mode": "greenfield_feature",
+  "changes": [
+    {
+      "path": "src/main/java/com/example/shortener/api/UrlValidationController.java",
+      "operation": "create",
+      "base_sha256": null,
+      "reference_sha256": "ac1e9123d5d738eabe4c4b153907e9f0c9bc06d5cf4ec950ec103a8b7269cc75",
+      "origin": "model"
+    },
+    {
+      "path": "src/test/java/com/example/shortener/UrlApiIntegrationTest.java",
+      "operation": "update",
+      "base_sha256": "94d8b243e33eb932e6466d795f5b4f71bce242d9040ff5983d31509dbdbc1e5c",
+      "reference_sha256": "d1436077aed955e5c2c7959fffdcf1c8c99f3e0cb91653607e4aa42a82b33074",
+      "origin": "reviewed_reference"
+    }
+  ],
+  "required_tests": {
+    "com.example.shortener.UrlApiIntegrationTest": [
+      "validatesUrlWithoutCreatingMapping"
+    ]
+  }
+}

@@ -105,6 +105,11 @@ class OllamaModel:
                     "enum": existing_paths
                 }
 
+        if role == "developer" and data.get("allowed_paths"):
+            changes = schema["properties"]["changes"]
+            changes["minItems"] = changes["maxItems"] = 1
+            changes["items"]["properties"]["path"] = {"type":"string","enum":data["allowed_paths"]}
+            changes["items"]["properties"]["operation"] = {"type":"string","enum":["create"]}
         payload = {
             "model": self.model,
             "messages": [
