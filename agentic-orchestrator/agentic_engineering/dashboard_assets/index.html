@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Engineering · Workflow Console</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <div><strong>Agentic Engineering</strong><small>Workflow console</small></div>
+    </div>
+    <div class="sidebar-nav">
+      <button id="new-nav" class="nav-button selected"><span class="nav-icon">＋</span> New workflow</button>
+      <button id="portfolio-nav" class="nav-button"><span class="nav-icon">▥</span> Reliability portfolio</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading"><span>Workflow history</span><span id="run-count">0</span></div>
+      <div id="run-list" class="run-list" aria-label="Workflow history"></div>
+      <p id="no-runs" class="empty-note">Your runs will appear here.</p>
+    </div>
+    <div class="sidebar-footer"><span class="local-dot"></span><div>Local workspace<small>Python · Git · Gradle · Ollama</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="breadcrumb">New workflow</strong></div>
+      <div class="top-actions"><span id="job-indicator" class="connection"><span class="local-dot"></span> Ready</span><button id="refresh" class="button ghost small" title="Refresh workflow status">↻ Refresh</button></div>
+    </header>
+    <div class="main-content">
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section id="create-view">
+        <div class="page-heading">
+          <div><div class="eyebrow">Engineering workspace</div><h1>Start a workflow</h1><p>Turn a requirement into a reviewable engineering outcome.</p></div>
+          <span class="pill neutral">Human approval required</span>
+        </div>
+        <div class="create-grid">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Workflow configuration</h2><p>Choose the scope and model before running the agents.</p></div>
+            <form id="create-form">
+              <label for="preset">Engineering scenario</label>
+              <select id="preset" required></select>
+              <p class="field-hint" id="preset-description"></p>
+              <div id="scenario-field">
+                <label for="scenario">Analysis context</label>
+                <select id="scenario"><option value="greenfield">Greenfield — new system or feature</option><option value="brownfield">Brownfield — existing codebase</option><option value="ambiguous">Ambiguous requirement</option></select>
+              </div>
+              <div class="form-row">
+                <div><label for="provider">Provider</label><select id="provider"><option value="ollama">Ollama · live local model</option><option value="fixture">Fixture · simulated outputs</option></select></div>
+                <div><label for="model">Local model</label><input id="model" value="qwen2.5-coder:3b" autocomplete="off" spellcheck="false"></div>
+              </div>
+              <label for="requirement">Requirement</label>
+              <textarea id="requirement" rows="7" maxlength="8000" placeholder="Describe the feature, constraints, acceptance criteria and expected behavior…"></textarea>
+              <p id="scope-note" class="field-hint"></p>
+              <div class="form-footer"><button type="submit" id="create-submit" class="button primary">Create workflow <span>→</span></button><small>No code is applied at creation.</small></div>
+            </form>
+          </section>
+          <aside class="panel process-panel">
+            <div class="panel-heading"><h2>Execution lifecycle</h2><p>Every change follows a governed path.</p></div>
+            <ol class="lifecycle">
+              <li><span class="step-dot">1</span><div><strong>Understand &amp; plan</strong><small>Requirements, impact, design and task dependencies</small></div></li>
+              <li><span class="step-dot gate-dot">✓</span><div><strong>Review the plan</strong><small>Human approval binds the current revision</small></div></li>
+              <li><span class="step-dot">2</span><div><strong>Propose a change</strong><small>Inspect code and its provenance</small></div></li>
+              <li><span class="step-dot gate-dot">✓</span><div><strong>Approve the change</strong><small>Only approved scoped files are applied</small></div></li>
+              <li><span class="step-dot">3</span><div><strong>Build &amp; validate</strong><small>Real Gradle tests, policy checks and documentation</small></div></li>
+              <li><span class="step-dot gate-dot">✓</span><div><strong>Release review</strong><small>Reviewable candidate or controlled rollback</small></div></li>
+            </ol>
+            <div class="scope-banner"><strong>Controlled autonomy</strong><p>Custom requirements are analysis-only. Executable scenarios use predefined policy scopes, isolated Git worktrees and explicit gates.</p></div>
+          </aside>
+        </div>
+      </section>
+      <section id="run-view" class="hidden">
+        <div class="page-heading run-heading">
+          <div><div class="eyebrow" id="run-subtitle">Workflow</div><h1 id="run-title">Workflow</h1><p id="run-context"></p></div>
+          <button id="download-evidence" class="button outline">↓ Export evidence</button>
+        </div>
+        <div id="run-stats" class="stats-grid"></div>
+        <nav class="tabs" aria-label="Run views">
+          <button data-tab="workflow" class="tab active">Workflow</button>
+          <button data-tab="artifacts" class="tab">Artifacts</button>
+          <button data-tab="audit" class="tab">Audit trail</button>
+          <button data-tab="metrics" class="tab">Metrics</button>
+        </nav>
+        <div id="tab-workflow" class="tab-content">
+          <div class="workflow-grid">
+            <section class="panel"><div class="panel-heading compact"><div><h2>Execution graph</h2><p>Dependencies and current task states</p></div><span id="stage-count" class="pill neutral"></span></div><div id="workflow-graph" class="graph"></div></section>
+            <div class="right-stack"><section class="panel action-panel" id="action-panel"></section><section class="panel activity-panel"><div class="panel-heading compact"><h2>Live activity</h2></div><div id="activity-list"></div></section></div>
+          </div>
+        </div>
+        <div id="tab-artifacts" class="tab-content hidden">
+          <section class="panel">
+            <div class="panel-heading compact"><div><h2>Review engineering artifacts</h2><p>Inspect current or historical revisions. Review source before approval.</p></div></div>
+            <div class="artifact-toolbar"><div><label for="artifact-revision">Revision</label><select id="artifact-revision"></select></div><div><label for="artifact-node">Stage</label><select id="artifact-node"></select></div><button id="artifact-copy" class="button outline small">Copy JSON</button></div>
+            <div id="artifact-body" class="artifact-body"></div>
+          </section>
+        </div>
+        <div id="tab-audit" class="tab-content hidden">
+          <section class="panel"><div class="panel-heading compact"><div><h2>Audit trail</h2><p>Recorded stage transitions, decisions and lineage</p></div></div><div id="audit-body" class="table-wrap"></div></section>
+        </div>
+        <div id="tab-metrics" class="tab-content hidden">
+          <div id="metrics-body" class="panel"></div>
+        </div>
+      </section>
+      <section id="portfolio-view" class="hidden">
+        <div class="page-heading"><div><div class="eyebrow">Observability</div><h1>Reliability portfolio</h1><p>Measured outcomes grouped by provider and workflow scope.</p></div><button id="download-portfolio" class="button outline">↓ Export portfolio</button></div>
+        <section class="panel"><div class="panel-heading compact"><h2>Recorded workflow performance</h2></div><div id="portfolio-body" class="table-wrap"></div></section>
+        <p class="footer-note">Success rate uses terminal workflows, including intentional rejection. Source restoration MTTR is not production outage MTTR.</p>
+      </section>
+    </div>
+    <footer>Local engineering prototype · No automatic merge, push or deployment</footer>
+  </main>
+</div>
+</body>
+</html>
