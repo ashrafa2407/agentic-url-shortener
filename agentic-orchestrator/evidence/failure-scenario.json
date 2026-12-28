@@ -1,0 +1,32 @@
+{
+  "run_id": "e3b007132787453b",
+  "mode": "migration",
+  "scenario": "brownfield",
+  "provider": "ollama",
+  "model": "deliberately-missing-assessment-model",
+  "base_commit": "e61495d2af7e8ba8cb98e872c01951fb2cd194ec",
+  "fallback_of": null,
+  "metrics": {
+    "elapsed_seconds": 78.467,
+    "attempts_current_revision": 3,
+    "retry_count": 2,
+    "rollback_count": 0,
+    "revisions": 1,
+    "status": "FAILED",
+    "task_durations_seconds": {
+      "requirements": 0.375
+    }
+  },
+  "candidate_sha256": null,
+  "artifact_digests": {},
+  "provenance": {},
+  "test_totals": null,
+  "test_suites": [],
+  "required_test_methods_verified": null,
+  "approvals": [],
+  "replanning_events": [],
+  "rollback_events": [],
+  "retry_recovery_seconds": [],
+  "source_restore_seconds": [],
+  "limitations": "Local measured evidence; no raw logs, credentials, source code, absolute paths or service availability MTTR."
+}

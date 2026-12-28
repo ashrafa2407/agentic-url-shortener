@@ -1,0 +1,136 @@
+{
+  "run_id": "80137494bebe4f69",
+  "mode": "greenfield_feature",
+  "scenario": "ambiguous",
+  "provider": "ollama",
+  "model": "qwen2.5-coder:3b",
+  "base_commit": "e61495d2af7e8ba8cb98e872c01951fb2cd194ec",
+  "fallback_of": null,
+  "metrics": {
+    "elapsed_seconds": 28940.681,
+    "attempts_current_revision": 12,
+    "retry_count": 0,
+    "rollback_count": 0,
+    "revisions": 2,
+    "status": "SUCCEEDED",
+    "task_durations_seconds": {
+      "requirements": 13.806,
+      "impact": 27.021,
+      "architecture": 11.124,
+      "plan": 17.819,
+      "developer": 21.269,
+      "apply": 0.351,
+      "build": 8.588,
+      "test": 18.719,
+      "security": 0.092,
+      "documentation": 0.092,
+      "join": 0.084,
+      "finalize": 0.248
+    }
+  },
+  "candidate_sha256": "84f40e4309d78db1314bcea8448df47a8fbf213a7d915609993bd5ae5a41073c",
+  "artifact_digests": {
+    "requirements": "3c7648390b3a3760978a40e038fa5e5954ddf40ff8ea9411cda9843a9121ea39",
+    "impact": "9bccc6bca6cd894a31fde2aef206714bfeb9c0b1569a11e740eca868257b3584",
+    "architecture": "f3e5c3209b0e75068c607184fa69e5f8feaa31affb3aa608e2e27be4095a8c89",
+    "plan": "b53c64f9711614072caf42c34d0c6d2879c25962b42fcacb3f65ff10ca74fbe1",
+    "approve_plan": "dd514fbd336c4ee430173cc51e2878a87bd4788309f94f4d0e29adc57f30c7a3",
+    "developer": "792b572cd4098623ae2cc4dd063a26c209b5cb2c9ec1c3736233c856f201cca7",
+    "approve_change": "1026650fe07db2f5675f44503a13323bb6532232604636ba614aaf717c0f27d9",
+    "apply": "d885bfb25c3bd7f8329340f5cf08809cf86bc79371de970be9cc6ce0707afaf5",
+    "build": "baae7dd0581ca15da8c3c6b9bd9ff4aaa3ef8ce9e9122850bdffb299d5222a64",
+    "test": "04971096d01243211b3bfe59800385a24cbb10ea26e5203ec48ed04f9d348130",
+    "security": "21fa02658e9f612710a8426e42d13562f77e53b1fc0b54b0f7b7ea1f72bda595",
+    "documentation": "600ed75588268aefbd43f62144c84a92f2535faf505114fb254d67cae6d317ed",
+    "join": "776d42e9d1598b1e040c2b26a0ccb1a735a8f621784112ea209c3d3e3c7b6dd5",
+    "approve_release": "da3063eed69d02c3df329a82da16126bc22902c61fa8c244ce420afdb3b7f09c",
+    "finalize": "3efa2811cca45c6a6afb0f6c41afa5843979838a92a9e2a22a6afe4bf6f1002e"
+  },
+  "provenance": {
+    "src/main/java/com/example/shortener/api/UrlValidationController.java": "live_model",
+    "src/test/java/com/example/shortener/UrlApiIntegrationTest.java": "reviewed_reference"
+  },
+  "test_totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 10
+  },
+  "test_suites": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlApiIntegrationTest",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlServiceUnitTest",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "name": "com.example.shortener.UrlValidationUnitTest",
+      "skipped": 0,
+      "tests": 3
+    }
+  ],
+  "required_test_methods_verified": 10,
+  "approvals": [
+    {
+      "revision": 2,
+      "gate": "approve_plan",
+      "approved": true,
+      "digest": "17d05ef56e4bd58025f4f033e83f8e201696f3d5067ad8dfcbdc40747dabf407",
+      "timestamp": 1798445732.867881
+    },
+    {
+      "revision": 2,
+      "gate": "approve_change",
+      "approved": true,
+      "digest": "656f0483a4b2b9c372e5b88d16d9af3fb573de1be5fbc243f7f02db6f5c25894",
+      "timestamp": 1798473490.6381388
+    },
+    {
+      "revision": 2,
+      "gate": "approve_release",
+      "approved": true,
+      "digest": "8a483748e04ba043a3ec6dedd7aac88cac0dd3820815325bbed1e99c4cb144e0",
+      "timestamp": 1798474102.609888
+    }
+  ],
+  "replanning_events": [
+    {
+      "revision": 2,
+      "previous_revision": 1,
+      "invalidated_nodes": [
+        "requirements",
+        "impact",
+        "architecture",
+        "plan",
+        "approve_plan",
+        "developer",
+        "approve_change",
+        "apply",
+        "build",
+        "test",
+        "security",
+        "documentation",
+        "join",
+        "approve_release",
+        "finalize"
+      ],
+      "previous_output_digests": {
+        "requirements": "a33256f0d23e27697ea07ce94e83137147038e8f7205d64f169719fdaf6cf30b"
+      }
+    }
+  ],
+  "rollback_events": [],
+  "retry_recovery_seconds": [],
+  "source_restore_seconds": [],
+  "limitations": "Local measured evidence; no raw logs, credentials, source code, absolute paths or service availability MTTR."
+}

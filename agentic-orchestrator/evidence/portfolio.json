@@ -1,0 +1,84 @@
+{
+  "groups": [
+    {
+      "provider": "fixture",
+      "mode": "migration",
+      "runs": 3,
+      "terminal_runs": 3,
+      "status_counts": {
+        "SUCCEEDED": 2,
+        "REJECTED": 1
+      },
+      "success_rate": 0.6667,
+      "retry_count": 0,
+      "runs_with_retries": 0,
+      "rollback_count": 1,
+      "runs_with_rollback": 1,
+      "mean_terminal_elapsed_seconds": 781.291,
+      "mean_recovered_retry_seconds": null,
+      "mttr_source_restore_seconds": 0.391,
+      "source_restore_samples": 1
+    },
+    {
+      "provider": "ollama",
+      "mode": "expiry",
+      "runs": 1,
+      "terminal_runs": 1,
+      "status_counts": {
+        "SUCCEEDED": 1
+      },
+      "success_rate": 1.0,
+      "retry_count": 0,
+      "runs_with_retries": 0,
+      "rollback_count": 0,
+      "runs_with_rollback": 0,
+      "mean_terminal_elapsed_seconds": 500.865,
+      "mean_recovered_retry_seconds": null,
+      "mttr_source_restore_seconds": null,
+      "source_restore_samples": 0
+    },
+    {
+      "provider": "ollama",
+      "mode": "greenfield_feature",
+      "runs": 2,
+      "terminal_runs": 2,
+      "status_counts": {
+        "SUCCEEDED": 2
+      },
+      "success_rate": 1.0,
+      "retry_count": 0,
+      "runs_with_retries": 0,
+      "rollback_count": 0,
+      "runs_with_rollback": 0,
+      "mean_terminal_elapsed_seconds": 14735.906,
+      "mean_recovered_retry_seconds": null,
+      "mttr_source_restore_seconds": null,
+      "source_restore_samples": 0
+    },
+    {
+      "provider": "ollama",
+      "mode": "migration",
+      "runs": 2,
+      "terminal_runs": 2,
+      "status_counts": {
+        "SUCCEEDED": 1,
+        "FAILED": 1
+      },
+      "success_rate": 0.5,
+      "retry_count": 2,
+      "runs_with_retries": 1,
+      "rollback_count": 0,
+      "runs_with_rollback": 0,
+      "mean_terminal_elapsed_seconds": 850.381,
+      "mean_recovered_retry_seconds": null,
+      "mttr_source_restore_seconds": null,
+      "source_restore_samples": 0
+    }
+  ],
+  "definitions": {
+    "success_rate": "successful terminal runs / all terminal runs including intentional rejection; split by provider and mode",
+    "elapsed": "end-to-end wall time includes human wait",
+    "mttr_source_restore": "mean time from recorded task failure/rejection to successful candidate source restore; not production outage MTTR; null when no sample",
+    "retry_recovery": "first scheduled retry to subsequent task pass; unresolved retries excluded"
+  }
+}
