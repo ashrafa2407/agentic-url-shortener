@@ -1,0 +1,21 @@
+{
+  "elapsed_seconds": 607.55,
+  "attempts_current_revision": 11,
+  "retry_count": 0,
+  "rollback_count": 1,
+  "revisions": 1,
+  "status": "REJECTED",
+  "task_durations_seconds": {
+    "requirements": 0.299,
+    "impact": 0.052,
+    "architecture": 0.229,
+    "plan": 0.085,
+    "developer": 0.262,
+    "apply": 0.315,
+    "build": 5.594,
+    "test": 14.862,
+    "security": 0.067,
+    "documentation": 0.083,
+    "join": 0.117
+  }
+}
